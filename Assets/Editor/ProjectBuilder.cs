@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using SlotGame.Audio;
 using SlotGame.Data;
 using SlotGame.Machine;
 using SlotGame.UI;
@@ -312,6 +313,16 @@ namespace SlotGame.EditorTools
             var quitter = exitButton.gameObject.AddComponent<QuitButton>();
             quitter.Configure(exitButton);
 
+            // --- sound toggle ------------------------------------------------------
+            Button soundButton = CreateLabelButton(
+                "SoundToggle",
+                canvasGo.transform,
+                new Vector2(415f, 235f),
+                new Vector2(150f, 40f),
+                "SOUND ON");
+            var soundToggle = soundButton.gameObject.AddComponent<SoundToggleButton>();
+            soundToggle.Configure(soundButton, soundButton.GetComponentInChildren<Text>());
+
             // --- paytable (left of the cabinet) -----------------------------------
             Text paytable = CreateText("Paytable", canvasGo.transform, new Vector2(-392f, -268f), new Vector2(200f, 220f), 18, TextAnchor.UpperLeft);
             paytable.color = new Color(0.86f, 0.89f, 1f, 0.92f);
@@ -339,6 +350,21 @@ namespace SlotGame.EditorTools
 
             var rtpSimulator = machineGo.AddComponent<SlotGame.Diagnostics.RtpSimulator>();
             rtpSimulator.Configure(config);
+
+            // --- audio -------------------------------------------------------------
+            var audioGo = new GameObject("Audio");
+            var audioService = audioGo.AddComponent<AudioService>();
+
+            AudioClip musicClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Sounds/bgm_loop.wav");
+            if (musicClip == null)
+            {
+                Debug.LogWarning("[ProjectBuilder] Missing music clip Assets/Sounds/bgm_loop.wav");
+            }
+
+            audioService.Configure(BuildClipTable(), musicClip);
+
+            var audioDirector = audioGo.AddComponent<AudioDirector>();
+            audioDirector.Configure(audioService, slotMachine, reels);
 
             var hudRefs = new HudReferences
             {
@@ -485,6 +511,7 @@ namespace SlotGame.EditorTools
                 Frame(frames, 1),
                 Frame(frames, 2),
                 Frame(frames, 3));
+            rect.gameObject.AddComponent<UiSoundPlayer>();
             return button;
         }
 
@@ -498,6 +525,7 @@ namespace SlotGame.EditorTools
 
             var button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
+            rect.gameObject.AddComponent<UiSoundPlayer>();
 
             Text text = CreateText("Label", rect, Vector2.zero, size, 24, TextAnchor.MiddleCenter);
             text.text = label;
@@ -513,6 +541,38 @@ namespace SlotGame.EditorTools
             }
 
             return frames[Mathf.Clamp(index, 0, frames.Length - 1)];
+        }
+
+        private static AudioService.ClipEntry[] BuildClipTable()
+        {
+            var mapping = new (Sfx id, string file)[]
+            {
+                (Sfx.Button, "sfx_button"),
+                (Sfx.Spin, "sfx_spin"),
+                (Sfx.Tick, "sfx_tick"),
+                (Sfx.Stop, "sfx_stop"),
+                (Sfx.WinSmall, "sfx_win_small"),
+                (Sfx.WinMedium, "sfx_win_medium"),
+                (Sfx.WinBig, "sfx_win_big"),
+                (Sfx.Collect, "sfx_collect"),
+                (Sfx.GambleWin, "sfx_gamble_win"),
+                (Sfx.GambleLose, "sfx_gamble_lose")
+            };
+
+            var entries = new AudioService.ClipEntry[mapping.Length];
+            for (int i = 0; i < mapping.Length; i++)
+            {
+                string path = $"Assets/Sounds/{mapping[i].file}.wav";
+                AudioClip clip = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+                if (clip == null)
+                {
+                    Debug.LogWarning($"[ProjectBuilder] Missing audio clip {path}");
+                }
+
+                entries[i] = new AudioService.ClipEntry { id = mapping[i].id, clip = clip };
+            }
+
+            return entries;
         }
 
         private static Sprite[] LoadFrames(string path, params string[] names)
