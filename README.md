@@ -218,6 +218,7 @@ Assets/
   Animations/     WinPulse clip + controller
   Settings/       GameConfig + four SymbolDefinition assets
   Sounds/         synthesised SFX + music loop (generated, committed)
+  WebGLTemplates/ SlotMachine player page (4:3 canvas, custom title)
   Scenes/         Main
 Build/WebGL/      shippable WebGL build
 Design/           the reference animation from the art pack

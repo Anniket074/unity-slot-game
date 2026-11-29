@@ -31,9 +31,13 @@ namespace SlotGame.EditorTools
             // set Content-Encoding, which plain static hosts (python -m http.server,
             // GitHub Pages) do not do. An uncompressed build runs anywhere.
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
-            PlayerSettings.WebGL.template = "APPLICATION:Default";
+            PlayerSettings.WebGL.template = "PROJECT:SlotMachine";
             PlayerSettings.WebGL.dataCaching = true;
             PlayerSettings.colorSpace = ColorSpace.Gamma;
+
+            // Canvas matches the 4:3 cabinet rather than the 960x600 default.
+            PlayerSettings.defaultWebScreenWidth = 1024;
+            PlayerSettings.defaultWebScreenHeight = 768;
 
             Build(BuildTarget.WebGL, "Build/WebGL");
         }
@@ -41,6 +45,10 @@ namespace SlotGame.EditorTools
         private static void Build(BuildTarget target, string outputPath)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? "Build");
+
+            // The cabinet art is 4:3, so both players open at the same canvas size.
+            PlayerSettings.defaultScreenWidth = 1024;
+            PlayerSettings.defaultScreenHeight = 768;
 
             var options = new BuildPlayerOptions
             {
