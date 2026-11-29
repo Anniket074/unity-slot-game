@@ -32,7 +32,10 @@ namespace SlotGame.EditorTools
             // GitHub Pages) do not do. An uncompressed build runs anywhere.
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
             PlayerSettings.WebGL.template = "PROJECT:SlotMachine";
-            PlayerSettings.WebGL.dataCaching = true;
+
+            // Off on purpose: with caching on, a browser can pair an older cached .data file
+            // with a freshly built .wasm, which breaks assets (the font atlas disappears).
+            PlayerSettings.WebGL.dataCaching = false;
             PlayerSettings.colorSpace = ColorSpace.Gamma;
 
             // Canvas matches the 4:3 cabinet rather than the 960x600 default.
