@@ -110,14 +110,6 @@ namespace SlotGame.Audio
 
         private void Update()
         {
-            // If the browser blocked the initial play, the first interaction anywhere in the
-            // game (not just SPIN) starts the music, which is what players expect.
-            if (_musicSource != null && !_musicSource.isPlaying
-                && (Input.anyKeyDown || Input.GetMouseButtonDown(0)))
-            {
-                EnsureStarted();
-            }
-
             if (Mathf.Approximately(_duck, _targetDuck))
             {
                 return;

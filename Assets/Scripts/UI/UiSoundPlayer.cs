@@ -40,6 +40,9 @@ namespace SlotGame.UI
         {
             if (AudioService.Instance != null)
             {
+                // Every button click is a user gesture, which is the earliest point a browser
+                // lets audio start - so the music begins on the first button the player touches.
+                AudioService.Instance.EnsureStarted();
                 AudioService.Instance.Play(Sfx.Button, 0.5f);
             }
         }
