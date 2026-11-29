@@ -99,6 +99,12 @@ namespace SlotGame.Diagnostics
             report.AppendLine(
                 $"autoplay: {beforeAuto} -> {machine.Credits} credits, idle={!machine.IsAutoPlaying && !machine.IsBusy} after {autoWaited:F1}s");
 
+            SlotGame.Audio.AudioService audioService = SlotGame.Audio.AudioService.Instance;
+            report.AppendLine(
+                audioService == null
+                    ? "audio: no AudioService in scene"
+                    : $"audio: clips={audioService.ClipCount} musicPlaying={audioService.IsMusicPlaying} muted={audioService.IsMuted}");
+
             try
             {
                 File.WriteAllText(outputPath, report.ToString());

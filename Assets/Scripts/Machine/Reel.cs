@@ -35,9 +35,13 @@ namespace SlotGame.Machine
         private float _deceleration = SpinCurve.DecelerationFraction;
         private Vector2 _targetPosition;
         private Coroutine _settleRoutine;
+        private int _lastTickIndex;
 
         /// <summary>Raised once the reel has finished moving and settled.</summary>
         public event Action<Reel> Stopped;
+
+        /// <summary>Raised each time a symbol crosses the window, i.e. once per row travelled.</summary>
+        public event Action<Reel> SymbolPassed;
 
         public bool IsSpinning => _isSpinning;
 
@@ -101,6 +105,7 @@ namespace SlotGame.Machine
             _startDelay = Mathf.Max(0f, startDelay);
             _deceleration = decelerationFraction;
             _elapsed = 0f;
+            _lastTickIndex = 0;
             _isSpinning = true;
         }
 
@@ -122,6 +127,13 @@ namespace SlotGame.Machine
                 Vector2.zero,
                 _targetPosition,
                 SpinCurve.Evaluate(normalized, _deceleration));
+
+            int symbolIndex = Mathf.FloorToInt(content.anchoredPosition.y / rowHeight);
+            if (symbolIndex != _lastTickIndex)
+            {
+                _lastTickIndex = symbolIndex;
+                SymbolPassed?.Invoke(this);
+            }
 
             if (normalized >= 1f)
             {
