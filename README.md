@@ -89,7 +89,36 @@ Run `Build/Windows/SlotMachine.exe` (built locally, not committed — see *Build
 | Change bet | The three **BET** buttons on the right |
 | Take a win | **NO** on the popup |
 | Gamble a win | **YES** on the popup (50/50, up to 3 times) |
+| Mute | **SOUND ON / OFF** top-right (remembered between sessions) |
 | Quit | The round **X** button |
+
+---
+
+## Sound
+
+The art pack ships no audio, so every sound is synthesised from scratch by
+[`Tools/generate_audio.py`](Tools/generate_audio.py) into `Assets/Sounds/`. That keeps the
+repository free of third-party licences and lets the whole set be re-tuned from one file.
+
+What plays, and when:
+
+- **Reel ticks** — one click per symbol crossing the window, driven by the reel's actual
+  position. The rate follows the reel for free: it blurs during the spin and slows to a
+  crawl during anticipation, which is where the tension comes from.
+- **Stops and spin** — a thud per reel with slight random pitch, and a riser under the
+  spin kick-off.
+- **Win stingers** — three tiers (small / medium / mega), so a 17 G cherry line and a 667 G
+  full board do not sound the same.
+- **Coins on collect** — a seven-coin cascade when the money actually lands, with a second
+  shower for wins of 10× the bet. Fires both on a manual collect and when autoplay banks a
+  win.
+- **Gamble** — separate stingers for doubling and for losing.
+- **Music** — a 16-second chiptune loop that ducks to 45 % while the reels run and comes
+  back up for the result.
+
+A **SOUND ON/OFF** toggle sits top-right and is stored in `PlayerPrefs`. On WebGL the music
+starts on the first click, because browsers block audio until the page has been interacted
+with.
 
 ---
 
@@ -180,17 +209,21 @@ Assets/
     Data/         SymbolDefinition, GameConfig (ScriptableObjects)
     Machine/      SlotMachine, Reel, SpinOutcomeGenerator, PaylineEvaluator, SpinRules
     Economy/      Wallet
-    UI/           SlotMachineView, SpriteStateButton, QuitButton
+    Audio/        AudioService (sources, ducking, mute), AudioDirector (event → sound)
+    UI/           SlotMachineView, SpriteStateButton, UiSoundPlayer, SoundToggleButton
     Diagnostics/  SmokeTestRunner, CaptureRunner, RtpSimulator
-  Editor/         ProjectBuilder (scene generator), ArtImportPostprocessor, BuildScript
+  Editor/         ProjectBuilder (scene generator), ArtImportPostprocessor,
+                  AudioImportPostprocessor, BuildScript
   Prefabs/        SymbolTile
   Animations/     WinPulse clip + controller
   Settings/       GameConfig + four SymbolDefinition assets
+  Sounds/         synthesised SFX + music loop (generated, committed)
   Scenes/         Main
 Build/WebGL/      shippable WebGL build
 Design/           the reference animation from the art pack
 Docs/             RTP report and a saved smoke-test run
 Screenshots/      images used above
+Tools/            generate_audio.py
 ```
 
 ---
@@ -221,7 +254,8 @@ The build ships with three command-line self-checks (see `Assets/Scripts/Diagnos
 
 ```bash
 # 30 scripted spins + 3 autoplay spins: asserts every debit matches the bet,
-# then confirms autoplay returns the machine to idle
+# confirms autoplay returns the machine to idle, and reports that the audio
+# service loaded its clips with the music running
 SlotMachine.exe -autotest Docs/autotest-sample.txt
 
 # 500,000 spins through the real payout rules -> RTP, hit rate, mega frequency
