@@ -128,7 +128,6 @@ namespace SlotGame.Audio
             }
 
             _musicSource.Play();
-            Debug.Log("[Audio] music started");
         }
 
         public void Play(Sfx id, float volume = 1f, float pitch = 1f)

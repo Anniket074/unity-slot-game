@@ -122,8 +122,8 @@ actually rings at) rather than clean tones — that is the difference between a 
 that reads as metal and one that reads as a beep.
 
 A **SOUND ON/OFF** toggle sits top-right and is stored in `PlayerPrefs`. Browsers block
-audio until the page is interacted with, so on WebGL the music starts straight away where
-the browser allows it and otherwise on the first click anywhere in the game.
+audio until the page has been interacted with, so on WebGL the music starts on the first
+click or keypress (in a standalone player it starts at launch).
 
 ---
 
