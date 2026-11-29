@@ -100,8 +100,12 @@ namespace SlotGame.Audio
 
         private void Start()
         {
-            // Try straight away: browsers that allow audio get music from the first frame.
+            // Deliberately does NOT start the music. In WebGL, playing before the browser has
+            // created an audio context (which needs a user gesture) crashes the Unity runtime,
+            // so the first play is deferred to the first input instead.
+#if !UNITY_WEBGL
             EnsureStarted();
+#endif
         }
 
         private void Update()
@@ -132,6 +136,7 @@ namespace SlotGame.Audio
             }
 
             _musicSource.Play();
+            Debug.Log("[Audio] music started");
         }
 
         public void Play(Sfx id, float volume = 1f, float pitch = 1f)
