@@ -133,6 +133,35 @@ def write_wav(name, samples, rate):
 
 # ------------------------------------------------------------------------ sound design
 
+def metallic(freq, duration, gain=0.4, decay=0.6):
+    """A struck-metal hit.
+
+    Coins and slot mechanisms do not produce single tones - they ring with a set of
+    inharmonic partials. These ratios are roughly those of a struck disc, which is why
+    this reads as metal instead of a musical note.
+    """
+    n = int(duration * SFX_RATE)
+    out = [0.0] * n
+    for ratio, amplitude in ((1.0, 1.0), (2.76, 0.34), (5.40, 0.16), (8.93, 0.08)):
+        partial = tone("sine", freq * ratio, duration, gain=gain * amplitude,
+                       env=adsr(n, 0.0005, duration * 0.12, 0.04, duration * decay))
+        mix_into(out, partial)
+    return out
+
+
+def coin_shower(count=20, duration=0.9, gain=0.85):
+    """Coins landing on a pile: dense at first, thinning out as they settle."""
+    total = int(duration * SFX_RATE)
+    out = [0.0] * total
+    for i in range(count):
+        progress = (i / max(1, count - 1)) ** 1.7
+        start = progress * duration * 0.85 + random.uniform(0.0, 0.05)
+        freq = random.choice([2350.0, 2637.0, 2794.0, 3136.0, 3520.0, 3951.0])
+        hit = metallic(freq, random.uniform(0.10, 0.26), gain * random.uniform(0.22, 0.55) * (1.0 - 0.25 * progress))
+        mix_into(out, hit, int(start * SFX_RATE))
+    return out
+
+
 def sfx_button():
     """Soft mechanical click for UI buttons."""
     n = int(0.09 * SFX_RATE)
@@ -147,15 +176,28 @@ def sfx_button():
 
 
 def sfx_spin():
-    """Rising whoosh as the reels kick off."""
-    n = int(0.55 * SFX_RATE)
-    riser = tone("saw", 180, 0.55, gain=0.30, sweep_to=900,
-                 env=adsr(n, 0.15, 0.05, 0.75, 0.25))
-    air = lowpass(noise(n), 1800)
-    air = [s * 0.22 * (i / n) for i, s in enumerate(air)]
-    out = [0.0] * n
-    mix_into(out, riser)
-    mix_into(out, air)
+    """Lever pull: a metal clack, a body thud, then the motor winding up."""
+    total = int(0.75 * SFX_RATE)
+    out = [0.0] * total
+
+    click = highpass(noise(int(0.04 * SFX_RATE)), 3000)
+    click_env = adsr(len(click), 0.0005, 0.008, 0.0, 0.015)
+    mix_into(out, [s * 0.55 * click_env[i] for i, s in enumerate(click)])
+
+    mix_into(out, metallic(760, 0.22, 0.30), int(0.004 * SFX_RATE))
+
+    thump = tone("sine", 150, 0.18, gain=0.5, sweep_to=80,
+                 env=adsr(int(0.18 * SFX_RATE), 0.002, 0.04, 0.25, 0.1))
+    mix_into(out, thump, int(0.005 * SFX_RATE))
+
+    motor_n = int(0.52 * SFX_RATE)
+    motor = lowpass(noise(motor_n), 900)
+    motor = [s * 0.22 * (i / motor_n) ** 1.5 for i, s in enumerate(motor)]
+    mix_into(out, motor, int(0.12 * SFX_RATE))
+
+    sweep = tone("saw", 180, 0.55, gain=0.20, sweep_to=820,
+                 env=adsr(int(0.55 * SFX_RATE), 0.15, 0.05, 0.7, 0.2))
+    mix_into(out, sweep, int(0.10 * SFX_RATE))
     return out
 
 
@@ -173,15 +215,19 @@ def sfx_tick():
 
 
 def sfx_stop():
-    """Thunk when a reel lands."""
-    n = int(0.20 * SFX_RATE)
-    thump = tone("sine", 190, 0.20, gain=0.75, sweep_to=70,
-                 env=adsr(n, 0.002, 0.05, 0.35, 0.12))
-    body = lowpass(noise(n), 900)
-    body = [s * 0.35 * adsr(n, 0.001, 0.03, 0.15, 0.08)[i] for i, s in enumerate(body)]
+    """A reel landing: transient clack, body thump, then the mechanism ringing."""
+    n = int(0.26 * SFX_RATE)
     out = [0.0] * n
-    mix_into(out, thump)
-    mix_into(out, body)
+
+    clack = highpass(noise(int(0.03 * SFX_RATE)), 2500)
+    clack_env = adsr(len(clack), 0.0005, 0.006, 0.0, 0.01)
+    mix_into(out, [s * 0.5 * clack_env[i] for i, s in enumerate(clack)])
+
+    thump = tone("sine", 200, 0.24, gain=0.8, sweep_to=72,
+                 env=adsr(int(0.24 * SFX_RATE), 0.002, 0.06, 0.30, 0.14))
+    mix_into(out, thump, int(0.004 * SFX_RATE))
+
+    mix_into(out, metallic(1180, 0.18, 0.16), int(0.005 * SFX_RATE))
     return out
 
 
@@ -202,53 +248,45 @@ def arpeggio(notes, step, kind="pulse", gain=0.42, tail=0.28, rate=SFX_RATE):
 
 
 def sfx_win_small():
-    return arpeggio([659.25, 783.99, 987.77], 0.075)          # E5 G5 B5
-
-
-def sfx_win_medium():
-    return arpeggio([659.25, 830.61, 987.77, 1318.51], 0.078)  # E5 G#5 B5 E6
-
-
-def sfx_win_big():
-    """Mega win: longer run, extra octave, with a bell-ish tail."""
-    notes = [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98, 2093.0]
-    out = arpeggio(notes, 0.085, gain=0.46, tail=0.55)
-    sparkle = arpeggio([2093.0, 2637.02], 0.11, kind="square", gain=0.14, tail=0.7)
-    mix_into(out, sparkle, int(0.42 * SFX_RATE))
+    out = arpeggio([659.25, 783.99, 987.77], 0.075)
+    mix_into(out, coin_shower(5, 0.40, 0.55), int(0.09 * SFX_RATE))
     return out
 
 
-def coin_ping(freq, duration=0.18, gain=0.4):
-    """One metallic coin hit: a bright fundamental with a quieter fifth above it."""
-    n = int(duration * SFX_RATE)
-    body = tone("sine", freq, duration, gain=gain,
-                env=adsr(n, 0.001, duration * 0.25, 0.16, duration * 0.55))
-    overtone_n = int(duration * 0.8 * SFX_RATE)
-    overtone = tone("sine", freq * 1.5, duration * 0.8, gain=gain * 0.32,
-                    env=adsr(overtone_n, 0.001, duration * 0.2, 0.10, duration * 0.45))
-    out = [0.0] * n
-    mix_into(out, body)
-    mix_into(out, overtone, int(0.008 * SFX_RATE))
+def sfx_win_medium():
+    out = arpeggio([659.25, 830.61, 987.77, 1318.51], 0.078)
+    mix_into(out, coin_shower(10, 0.60, 0.65), int(0.14 * SFX_RATE))
+    return out
+
+
+def sfx_win_big():
+    """Jackpot: fanfare, then a long coin shower over the top."""
+    fanfare = arpeggio([523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98, 2093.00],
+                       0.085, gain=0.46, tail=0.5)
+
+    shower_start = int(0.42 * SFX_RATE)
+    shower = coin_shower(26, 1.5, 0.85)
+    total = max(len(fanfare), shower_start + len(shower))
+
+    out = [0.0] * total
+    mix_into(out, fanfare)
+    mix_into(out, shower, shower_start)
+
+    # A final major chord under the tail so the fanfare lands instead of just stopping.
+    for freq in (523.25, 659.25, 783.99):
+        chord = tone("pulse", freq, 0.55, gain=0.11,
+                     env=adsr(int(0.55 * SFX_RATE), 0.01, 0.1, 0.4, 0.35))
+        mix_into(out, chord, int(0.62 * SFX_RATE))
+
     return out
 
 
 def sfx_collect():
-    """A cascade of coins rather than one ping, so collecting a win sounds like money."""
-    total = int(0.8 * SFX_RATE)
-    out = [0.0] * total
-
-    for _ in range(7):
-        offset = int(random.uniform(0.0, 0.42) * SFX_RATE)
-        freq = random.choice([1318.51, 1567.98, 1975.53, 2093.00, 2637.02])
-        gain = 0.26 + random.uniform(0.0, 0.14)
-        mix_into(out, coin_ping(freq, 0.16 + random.uniform(0.0, 0.07), gain), offset)
-
-    shimmer_n = int(0.09 * SFX_RATE)
-    shimmer = highpass(noise(shimmer_n), 5000)
-    shimmer_env = adsr(shimmer_n, 0.001, 0.03, 0.0, 0.05)
-    shimmer = [s * 0.10 * shimmer_env[i] for i, s in enumerate(shimmer)]
-    mix_into(out, shimmer)
-
+    """Coins pouring onto the balance - the sound of the money actually arriving."""
+    out = coin_shower(20, 0.85, 0.85)
+    for i in range(3):
+        ping = metallic(random.choice([2637.0, 3136.0]), 0.28, 0.32)
+        mix_into(out, ping, int(i * 0.05 * SFX_RATE))
     return out
 
 

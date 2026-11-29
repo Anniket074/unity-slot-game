@@ -105,16 +105,21 @@ What plays, and when:
 - **Reel ticks** — one click per symbol crossing the window, driven by the reel's actual
   position. The rate follows the reel for free: it blurs during the spin and slows to a
   crawl during anticipation, which is where the tension comes from.
-- **Stops and spin** — a thud per reel with slight random pitch, and a riser under the
-  spin kick-off.
+- **Spin and stops** — a lever clack and motor spin-up when a spin kicks off, and a clack,
+  body thump and mechanism ring as each reel lands, with slight random pitch.
 - **Win stingers** — three tiers (small / medium / mega), so a 17 G cherry line and a 667 G
-  full board do not sound the same.
-- **Coins on collect** — a seven-coin cascade when the money actually lands, with a second
-  shower for wins of 10× the bet. Fires both on a manual collect and when autoplay banks a
-  win.
+  full board do not sound the same. The jackpot is a fanfare with a 1.5-second coin shower
+  and a closing chord.
+- **Coins on collect** — coins pour onto the balance when the money actually lands. The
+  bigger the win, the hotter the mix. Fires both on a manual collect and when autoplay
+  banks a win.
 - **Gamble** — separate stingers for doubling and for losing.
 - **Music** — a 16-second chiptune loop that ducks to 45 % while the reels run and comes
   back up for the result.
+
+Coins and reel stops are built from **inharmonic partials** (the ratios a struck metal disc
+actually rings at) rather than clean tones — that is the difference between a sound effect
+that reads as metal and one that reads as a beep.
 
 A **SOUND ON/OFF** toggle sits top-right and is stored in `PlayerPrefs`. On WebGL the music
 starts on the first click, because browsers block audio until the page has been interacted

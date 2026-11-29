@@ -1,5 +1,4 @@
-﻿using System.Collections;
-using SlotGame.Machine;
+﻿using SlotGame.Machine;
 using UnityEngine;
 
 namespace SlotGame.Audio
@@ -121,19 +120,10 @@ namespace SlotGame.Audio
         private void HandleWinCollected(int amount)
         {
             // Coins land when the money reaches the balance - both on a manual collect and
-            // when autoplay banks a win on the player's behalf.
-            audioService.Play(Sfx.Collect, 0.75f, Random.Range(0.97f, 1.03f));
-
-            if (amount >= machine.CurrentBet * 10)
-            {
-                StartCoroutine(SecondCoinShower());
-            }
-        }
-
-        private IEnumerator SecondCoinShower()
-        {
-            yield return new WaitForSeconds(0.17f);
-            audioService.Play(Sfx.Collect, 0.5f, Random.Range(1.02f, 1.08f));
+            // when autoplay banks a win on the player's behalf. Bigger wins get more coins
+            // through the clip's own layering and a slightly hotter mix.
+            float volume = amount >= machine.CurrentBet * 10 ? 0.85f : 0.7f;
+            audioService.Play(Sfx.Collect, volume, Random.Range(0.97f, 1.03f));
         }
     }
 }

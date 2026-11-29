@@ -1,33 +1,33 @@
-spin 00: credits 500 -> 490 (debit 10, ok), win 0
-spin 01: credits 490 -> 480 (debit 10, ok), win 0
-spin 02: credits 480 -> 470 (debit 10, ok), win 0
-spin 03: credits 470 -> 460 (debit 10, ok), win 0
-spin 04: credits 460 -> 450 (debit 10, ok), win 0
-spin 05: credits 450 -> 440 (debit 10, ok), win 0
-spin 06: credits 440 -> 430 (debit 10, ok), win 0
-spin 07: credits 430 -> 420 (debit 10, ok), win 0
-spin 08: credits 420 -> 410 (debit 10, ok), win 0
-spin 09: credits 410 -> 400 (debit 10, ok), win 34
-spin 10: credits 434 -> 424 (debit 10, ok), win 0
-spin 11: credits 424 -> 414 (debit 10, ok), win 0
-spin 12: credits 414 -> 404 (debit 10, ok), win 0
-spin 13: credits 404 -> 394 (debit 10, ok), win 0
-spin 14: credits 394 -> 384 (debit 10, ok), win 0
-spin 15: credits 384 -> 374 (debit 10, ok), win 0
-spin 16: credits 374 -> 364 (debit 10, ok), win 0
-spin 17: credits 364 -> 354 (debit 10, ok), win 17
-spin 18: credits 371 -> 361 (debit 10, ok), win 0
-spin 19: credits 361 -> 351 (debit 10, ok), win 0
-spin 20: credits 351 -> 341 (debit 10, ok), win 17
-spin 21: credits 358 -> 348 (debit 10, ok), win 0
-spin 22: credits 348 -> 338 (debit 10, ok), win 0
-spin 23: credits 338 -> 328 (debit 10, ok), win 0
-spin 24: credits 328 -> 318 (debit 10, ok), win 0
-spin 25: credits 318 -> 308 (debit 10, ok), win 17
-spin 26: credits 325 -> 315 (debit 10, ok), win 0
-spin 27: credits 315 -> 305 (debit 10, ok), win 0
-spin 28: credits 305 -> 295 (debit 10, ok), win 17
-spin 29: credits 312 -> 302 (debit 10, ok), win 0
-RESULT spins=30 wins=5 credits=302 start=500
-autoplay: 302 -> 305 credits, idle=True after 7.2s
+spin 00: credits 500 -> 490 (debit 10, ok), win 17
+spin 01: credits 507 -> 497 (debit 10, ok), win 0
+spin 02: credits 497 -> 487 (debit 10, ok), win 0
+spin 03: credits 487 -> 477 (debit 10, ok), win 17
+spin 04: credits 494 -> 484 (debit 10, ok), win 17
+spin 05: credits 501 -> 491 (debit 10, ok), win 0
+spin 06: credits 491 -> 481 (debit 10, ok), win 17
+spin 07: credits 498 -> 488 (debit 10, ok), win 0
+spin 08: credits 488 -> 478 (debit 10, ok), win 0
+spin 09: credits 478 -> 468 (debit 10, ok), win 17
+spin 10: credits 485 -> 475 (debit 10, ok), win 0
+spin 11: credits 475 -> 465 (debit 10, ok), win 0
+spin 12: credits 465 -> 455 (debit 10, ok), win 0
+spin 13: credits 455 -> 445 (debit 10, ok), win 17
+spin 14: credits 462 -> 452 (debit 10, ok), win 0
+spin 15: credits 452 -> 442 (debit 10, ok), win 0
+spin 16: credits 442 -> 432 (debit 10, ok), win 0
+spin 17: credits 432 -> 422 (debit 10, ok), win 0
+spin 18: credits 422 -> 412 (debit 10, ok), win 0
+spin 19: credits 412 -> 402 (debit 10, ok), win 33
+spin 20: credits 435 -> 425 (debit 10, ok), win 0
+spin 21: credits 425 -> 415 (debit 10, ok), win 50
+spin 22: credits 465 -> 455 (debit 10, ok), win 17
+spin 23: credits 472 -> 462 (debit 10, ok), win 0
+spin 24: credits 462 -> 452 (debit 10, ok), win 0
+spin 25: credits 452 -> 442 (debit 10, ok), win 0
+spin 26: credits 442 -> 432 (debit 10, ok), win 0
+spin 27: credits 432 -> 422 (debit 10, ok), win 17
+spin 28: credits 439 -> 429 (debit 10, ok), win 0
+spin 29: credits 429 -> 419 (debit 10, ok), win 0
+RESULT spins=30 wins=10 credits=419 start=500
+autoplay: 419 -> 406 credits, idle=True after 7.2s
 audio: clips=10 musicPlaying=True muted=False
