@@ -40,7 +40,7 @@ namespace SlotGame.Audio
 
         [SerializeField] private ClipEntry[] clips = Array.Empty<ClipEntry>();
         [SerializeField] private AudioClip music;
-        [SerializeField, Range(0f, 1f)] private float musicVolume = 0.28f;
+        [SerializeField, Range(0f, 1f)] private float musicVolume = 0.35f;
         [SerializeField, Range(0f, 1f)] private float sfxVolume = 0.85f;
 
         private readonly Dictionary<Sfx, AudioClip> _lookup = new Dictionary<Sfx, AudioClip>();
@@ -98,8 +98,22 @@ namespace SlotGame.Audio
             }
         }
 
+        private void Start()
+        {
+            // Try straight away: browsers that allow audio get music from the first frame.
+            EnsureStarted();
+        }
+
         private void Update()
         {
+            // If the browser blocked the initial play, the first interaction anywhere in the
+            // game (not just SPIN) starts the music, which is what players expect.
+            if (_musicSource != null && !_musicSource.isPlaying
+                && (Input.anyKeyDown || Input.GetMouseButtonDown(0)))
+            {
+                EnsureStarted();
+            }
+
             if (Mathf.Approximately(_duck, _targetDuck))
             {
                 return;
