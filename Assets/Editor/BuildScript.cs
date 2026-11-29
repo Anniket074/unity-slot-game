@@ -1,4 +1,6 @@
+using System;
 using System.IO;
+using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
@@ -9,6 +11,7 @@ namespace SlotGame.EditorTools
     public static class BuildScript
     {
         private const string ScenePath = "Assets/Scenes/Main.unity";
+        private const string WebGlOutput = "Build/WebGL";
 
         [MenuItem("Slot Game/2. Build Windows Player", priority = 20)]
         public static void BuildWindows()
@@ -16,12 +19,11 @@ namespace SlotGame.EditorTools
             PlayerSettings.companyName = "Slot Machine Assignment";
             PlayerSettings.productName = "Slot Machine";
             PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
-            PlayerSettings.defaultScreenWidth = 1024;
-            PlayerSettings.defaultScreenHeight = 768;
             PlayerSettings.resizableWindow = true;
             PlayerSettings.runInBackground = true;
 
-            Build(BuildTarget.StandaloneWindows64, "Build/Windows/SlotMachine.exe");
+            bool ok = Build(BuildTarget.StandaloneWindows64, "Build/Windows/SlotMachine.exe");
+            Finish(ok);
         }
 
         [MenuItem("Slot Game/3. Build WebGL", priority = 21)]
@@ -42,10 +44,16 @@ namespace SlotGame.EditorTools
             PlayerSettings.defaultWebScreenWidth = 1024;
             PlayerSettings.defaultWebScreenHeight = 768;
 
-            Build(BuildTarget.WebGL, "Build/WebGL");
+            bool ok = Build(BuildTarget.WebGL, WebGlOutput);
+            if (ok)
+            {
+                AddCacheBusting(WebGlOutput);
+            }
+
+            Finish(ok);
         }
 
-        private static void Build(BuildTarget target, string outputPath)
+        private static bool Build(BuildTarget target, string outputPath)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? "Build");
 
@@ -61,24 +69,53 @@ namespace SlotGame.EditorTools
                 options = BuildOptions.None
             };
 
-            BuildReport report = BuildPipeline.BuildPlayer(options);
-            BuildSummary summary = report.summary;
+            BuildSummary summary = BuildPipeline.BuildPlayer(options).summary;
 
             if (summary.result == BuildResult.Succeeded)
             {
                 Debug.Log($"[BuildScript] {target} build succeeded: {summary.totalSize / (1024 * 1024)} MB in {summary.totalTime.TotalSeconds:F1}s -> {outputPath}");
-                if (Application.isBatchMode)
-                {
-                    EditorApplication.Exit(0);
-                }
-
-                return;
+                return true;
             }
 
             Debug.LogError($"[BuildScript] {target} build failed: {summary.result} ({summary.totalErrors} errors)");
+            return false;
+        }
+
+        /// <summary>
+        /// Stamps the player files with a build id.
+        ///
+        /// GitHub Pages (and any static host) caches Build/WebGL.data for minutes, so a fresh
+        /// .wasm could be paired with an older .data - which breaks the font atlas and leaves
+        /// every label as an empty box. A per-build query string makes each release a new URL.
+        /// </summary>
+        private static void AddCacheBusting(string outputPath)
+        {
+            string indexPath = Path.Combine(outputPath, "index.html");
+            if (!File.Exists(indexPath))
+            {
+                Debug.LogWarning($"[BuildScript] No index.html at {indexPath}; skipped cache busting.");
+                return;
+            }
+
+            string stamp = DateTime.UtcNow.ToString("yyMMddHHmmss");
+            string html = File.ReadAllText(indexPath);
+
+            // The template builds URLs as buildUrl + "/WebGL.data", so the file names are
+            // patched at the literal rather than at the prefix.
+            string patched = Regex.Replace(
+                html,
+                "(\"/[A-Za-z0-9_.\\-]+\\.(?:data|wasm|framework\\.js|loader\\.js))\"" ,
+                "$1?v=" + stamp + "\"");
+
+            File.WriteAllText(indexPath, patched);
+            Debug.Log($"[BuildScript] Cache-busting stamp {stamp} written to {indexPath}");
+        }
+
+        private static void Finish(bool success)
+        {
             if (Application.isBatchMode)
             {
-                EditorApplication.Exit(1);
+                EditorApplication.Exit(success ? 0 : 1);
             }
         }
     }
